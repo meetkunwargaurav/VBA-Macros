@@ -1,0 +1,87 @@
+Sub CCMAlertBI()
+On Error Resume Next
+    
+    Dim PathName As String
+    Dim FileName As String
+    Dim RecievedDateTime As String
+    Dim RecievedDateTimeArray(2) As String
+    
+    PathName = "C:\Users\kgaurav1\Desktop\Weekly Report"
+    FileName = Format(Now(), "mm-dd-yy") & "-CCM Alert Report.xlsx"
+
+    Set myOlApp = Outlook.Application
+    Set mynamespace = myOlApp.GetNamespace("mapi")
+
+    Set myfolder = myOlApp.ActiveExplorer.CurrentFolder
+    Set xlobj = CreateObject("excel.application.14")
+    xlobj.Visible = True
+    xlobj.Workbooks.Add
+    xlobj.Workbooks.Worksheets("Sheet1").Name = "Alerts"
+    
+
+    xlobj.Range("a" & 1).Value = "Date"
+    xlobj.Range("b" & 1).Value = "Event ID"
+    xlobj.Range("c" & 1).Value = "Engine Name"
+    xlobj.Range("d" & 1).Value = "Engine Status"
+    xlobj.Range("e" & 1).Value = "Recovered"
+    xlobj.Range("f" & 1).Value = "Initial failure Date and Time  (CST)"
+    xlobj.Range("g" & 1).Value = "Recent failure Date and Time  (CST)"
+    xlobj.Range("h" & 1).Value = "Alert Received Time (IST)"
+    xlobj.Range("i" & 1).Value = "Comment"
+    xlobj.Range("j" & 1).Value = "Action Taken"
+    
+    'xlobj.Range("k" & 1).Value = "Categories"
+   ' xlobj.Range("l" & 1).Value = "Recovery Information"
+    'xlobj.Range("m" & 1).Value = "Date"
+   ' xlobj.Range("n" & 1).Value = "Alert Received Time (IST)"
+    'xlobj.Range("o" & 1).Value = "Action Taken"
+
+    For i = 1 To myfolder.Items.Count
+    Set myitem = myfolder.Items(i)
+    
+    RecievedDateTime = myitem.ReceivedTime
+            
+    msgtext = myitem.Body
+    delimtedMessage = Replace(msgtext, Chr$(13), "")
+    delimtedMessage = Replace(delimtedMessage, "ID:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, "System Health Event Type:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, "Recovered:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, "Severity:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, "Failed component:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, "Failed host:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, "Initial failure:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, "Most recent failure:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, " Consecutive failures:" & Chr$(32), "###")
+    delimtedMessage = Replace(delimtedMessage, "Information:", "###")
+    delimtedMessage = Replace(delimtedMessage, "Categories: ", "###")
+    delimtedMessage = Replace(delimtedMessage, "Recovery Information: ", "###")
+    messageArray = Split(delimtedMessage, "###")
+
+    xlobj.Range("a" & i + 1).Value = RecievedDateTime
+    xlobj.Range("b" & i + 1).Value = messageArray(1)
+    xlobj.Range("c" & i + 1).Value = messageArray(6)
+    xlobj.Range("d" & i + 1).Value = messageArray(2)
+    xlobj.Range("e" & i + 1).Value = messageArray(3)
+    xlobj.Range("f" & i + 1).Value = messageArray(7)
+    xlobj.Range("g" & i + 1).Value = messageArray(8)
+    xlobj.Range("h" & i + 1).Value = RecievedDateTime
+    xlobj.Range("i" & i + 1).Value = messageArray(10)
+    
+    
+    
+   ' xlobj.Range("d" & i + 1).Value = messageArray(4)
+   ' xlobj.Range("e" & i + 1).Value = messageArray(5)
+  '  xlobj.Range("i" & i + 1).Value = messageArray(9)
+   ' xlobj.Range("k" & i + 1).Value = messageArray(11)
+    'xlobj.Range("l" & i + 1).Value = messageArray(12)
+    
+    
+
+    Next
+    
+    MsgBox ("Report Completed")
+    
+    
+    
+    
+End Sub
